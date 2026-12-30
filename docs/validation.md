@@ -4,7 +4,26 @@ Status: locally validated draft implementation. **Not deployed or certified for 
 
 Active draft: [PR #2](https://github.com/igmrrf/bugrelay/pull/2). Branch: `feat/cloudflare-native-migration`. Base: `8b0866d76c4d089965ab10a062b0f773e2feaea0`. Review the PR's exact head and its Actions results before merging; historical Actions failures are not evidence about this branch.
 
-## Completed checks
+## Dependency security update — 2026-12-30
+
+Local checks on macOS arm64, Node 26.10 / npm 11.19.1, in the working tree of branch `fix/vulnerable-dependencies` (based on `718c020`). CI on Node 24/Linux has not run on this change. Not deployed.
+
+| Check | Result |
+| --- | --- |
+| Versions | Next.js **16.5.3**, OpenNext **1.21.2**, Wrangler **4.177.0**, Hono **4.13.28**, Zod **4.6.7** |
+| Dependency audit | **0 vulnerabilities**, both `npm audit --omit=dev` and full `npm audit`; before the update they reported 18 (2 critical, 5 high) and 29 (3 critical, 7 high) |
+| Clean install | `npm ci` passed on macOS arm64 and Vitest starts; `npm ci --dry-run` for linux/x64/glibc selects the Linux native packages. The lockfile previously listed the Rolldown, Lightning CSS, workerd and sharp binaries for Linux x64 only |
+| Lint / format / types | Passed |
+| Tests | API **108**, frontend **9**, deployment configuration **47** passed; no test changed |
+| Builds | API dry-run, Next.js and OpenNext builds passed |
+| Browser launch journeys | **3 passed** against the compiled OpenNext Worker and private API binding |
+| Deployment-template dry runs | Staging API and web, and production web, bundled as committed; production API bundled with a fictitious bucket name, because its placeholder is rejected by design |
+
+A request-by-request comparison of the old and new compiled Workers found one visible API difference: a trailing slash, as in `/api/v1/bugs/`, now returns a 308 redirect to the path without it, as Next.js does. Nothing in this repository calls such a URL. Page paths with percent-encoded ordinary letters, such as `/b%75gs`, now open the page instead of returning 404.
+
+The sections below record the 2026-10-11 validation. Their versions, audit result and test counts describe that date, not the current dependencies.
+
+## Completed checks — 2026-10-11
 
 | Check | Result |
 | --- | --- |
@@ -32,8 +51,8 @@ API tests cover authorization before admin side effects; privacy in details, cou
 
 ## Failures found and corrected during validation
 
-- Next 16.4.0 built but failed at runtime with `Unexpected loadManifest(/.next/server/preview-props.json)`. Pinning 16.3.8 resolved the actual workerd failure; CI now runs compiled-runtime browser tests.
-- OpenNext 1.20.10 introduced an audited vulnerable transitive dependency. The tested 1.20.9 lockfile has no production audit findings.
+- Next 16.4.0 built but failed at runtime with `Unexpected loadManifest(/.next/server/preview-props.json)`. Pinning 16.3.8 resolved the actual workerd failure at the time; CI now runs compiled-runtime browser tests. Superseded on 2026-12-30 by Next 16.5.3 with OpenNext 1.21.2.
+- OpenNext 1.20.10 introduced an audited vulnerable transitive dependency. The tested 1.20.9 lockfile had no production audit findings on 2026-10-11. Advisories published later affected it; superseded on 2026-12-30.
 - Password changes left pending recovery links usable; fixed with atomic hash comparison and reset-token/session revocation.
 - Suspended company administrators could satisfy the last-admin count; corrected in migration 0002 and tested.
 - Invalid session cookies could silently downgrade a public submission to anonymous; mutations now require recovery from the stale session.
