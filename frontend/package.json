@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@bugrelay/contracts": "*",
-    "@opennextjs/cloudflare": "1.20.9",
+    "@opennextjs/cloudflare": "1.21.2",
     "lucide-react": "^0.556.0",
-    "next": "16.3.8",
+    "next": "16.5.3",
     "react": "^19.2.1",
     "react-dom": "^19.2.1"
   },
@@ -32,7 +32,7 @@
     "jsdom": "latest",
     "typescript": "^5.9.3",
     "vitest": "5.0.3",
-    "wrangler": "4.149.0"
+    "wrangler": "4.177.0"
   },
   "type": "module"
 }
